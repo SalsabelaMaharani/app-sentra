@@ -5,3 +5,4 @@ __pycache__/
 *.log
 ringkasan-log.txt
 .env
+laporan-test.xml
