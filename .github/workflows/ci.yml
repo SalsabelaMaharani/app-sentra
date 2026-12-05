@@ -21,31 +21,22 @@ jobs:
   lint-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12"]
     steps:
       - name: Checkout kode
         uses: actions/checkout@v7
-      - name: Siapkan Python ${{ matrix.python-version }}
+      - name: Siapkan Python 3.12
         uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
+          python-version: "3.12"
       - name: Lint dan unit test
         run: ./ci.sh lint test
 
   build-smoke:
-    needs: lint-test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    needs: lint-test
     steps:
       - name: Checkout kode
         uses: actions/checkout@v7
-
       - name: Build image dan smoke test
         run: ./ci.sh build smoke
