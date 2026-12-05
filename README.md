@@ -12,3 +12,4 @@ Artefak praktikum mata kuliah DevOps, Politeknik Negeri Batam.
 | sysreport.sh | Laporan kesehatan sistem (exit 0 sehat, 2 melewati ambang)
 | EOF
 Pipeline dikelola dengan GitHub Actions.
+Uji paths-ignore.
