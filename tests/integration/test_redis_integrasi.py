@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import pytest
-from app import app, buat_klien
+from app import app
+from conftest import buat_klien
 
 pytestmark = pytest.mark.integration
 

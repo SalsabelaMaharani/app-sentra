@@ -1,7 +1,14 @@
 import os
 import pytest
 import redis
-from app import app, buat_klien
+from app import app
+
+
+def buat_klien():
+    host = os.getenv("REDIS_HOST", "127.0.0.1")
+    port = int(os.getenv("REDIS_PORT", "6379"))
+    db = int(os.getenv("REDIS_DB", "15"))
+    return redis.Redis(host=host, port=port, db=db, decode_responses=True)
 
 
 @pytest.fixture

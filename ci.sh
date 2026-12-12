@@ -53,11 +53,10 @@ test_unit() {
 }
 
 test_integrasi() {
-    rm -f laporan-integrasi.xml
     siapkan_venv || return 1
     REDIS_UJI_AKTIF=1
     "${COMPOSE_UJI[@]}" up -d --wait || return 1
-    REDIS_HOST=127.0.0.1 REDIS_PORT="$PORT_REDIS" REDIS_DB=15 \
+    PYTHONPATH=src REDIS_HOST=127.0.0.1 REDIS_PORT="$PORT_REDIS" REDIS_DB=15 \
         .venv/bin/python -m pytest -q -m integration \
         --junitxml=laporan-integrasi.xml tests || return 1
 }
