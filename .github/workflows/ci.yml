@@ -121,7 +121,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: laporan-test-*
+          pattern: laporan-*
           path: laporan
       - name: Tulis ringkasan pada halaman run
         env:
