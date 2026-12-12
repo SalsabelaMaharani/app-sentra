@@ -44,16 +44,45 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: laporan-test-py${{ matrix.python-version }}
-          path: laporan-test.xml
+          path: |
+            laporan-test.xml
+            coverege.xml
+          retention-days: 7
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v7
+
+      - name: Siapkan Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Integration test dengan Redis
+        run: ./ci.sh integration
+
+      - name: Simpan laporan integration test
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: laporan-integrasi
+          path: laporan-integrasi.xml
           retention-days: 7
 
   image:
-    needs: lint-test
+    needs: [lint-test, integration]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout kode
         uses: actions/checkout@v7
+
       - name: Build image dan smoke test
         run: ./ci.sh build smoke
       - name: Tentukan tag image
@@ -83,7 +112,7 @@ jobs:
             docker push "$t"
           done
   ringkasan:
-    needs: [lint-test, image]
+    needs: [lint-test, integration, image]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -92,11 +121,12 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: laporan-test-*
+          pattern: laporan-*
           path: laporan
       - name: Tulis ringkasan pada halaman run
         env:
           HASIL_TEST: ${{ needs.lint-test.result }}
+          HASIL_INTEGRASI: ${{ needs.integration.result }}
           HASIL_IMAGE: ${{ needs.image.result }}
         run: |
           {
@@ -107,11 +137,12 @@ jobs:
             echo "| Job | Hasil |"
             echo "|---|---|"
             echo "| lint-test | $HASIL_TEST |"
+            echo "| Integration | $HASIL_INTEGRASI |"
             echo "| image | $HASIL_IMAGE |"
             echo ""
           python3 - laporan <<'PY'
           import glob, sys, xml.etree.ElementTree as ET
-          berkas = sorted(glob.glob(sys.argv[1] + "/*/*.xml"))
+          berkas = sorted(glob.glob(sys.argv[1] + "/*/laporan-*.xml"))
           if not berkas:
             print("_Tidak ada laporan test._")
           else:
