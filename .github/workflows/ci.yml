@@ -46,10 +46,11 @@ jobs:
           name: laporan-test-py${{ matrix.python-version }}
           path: |
             laporan-test.xml
-            coverege.xml
+            coverage.xml
           retention-days: 7
 
   integration:
+    needs: lint-test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
